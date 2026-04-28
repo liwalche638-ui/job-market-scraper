@@ -1,0 +1,35 @@
+services:
+
+  # ── Scraper principal ──────────────────────────────────────
+  scraper:
+    build: .
+    container_name: job_market_scraper
+    volumes:
+      - ./data:/app/data     # données persistées sur la machine hôte
+    environment:
+      - PYTHONUNBUFFERED=1   # logs visibles en temps réel
+    command: python -m app.main --keyword "data engineer" --location "Paris" --max-pages 5
+
+  # ── Tests ─────────────────────────────────────────────────
+  tests:
+    build: .
+    container_name: job_market_scraper_tests
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: pytest tests/test_basics.py -v
+    profiles:
+      - test                 # docker compose --profile test up tests
+
+  # ── Tests d'intégration ────────────────────────────────────
+  tests-integration:
+    build: .
+    container_name: job_market_scraper_tests_integration
+    volumes:
+      - ./data:/app/data
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: pytest tests/test_integration.py -v -m integration
+    profiles:
+      - integration          # docker compose --profile integration up tests-integration
